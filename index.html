@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#071321">
+<title>Brainrot Battle</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#071321;--panel:#101f31;--panel2:#14283d;--line:#29435d;--blue:#53bfff;--cyan:#7ce7ff;--green:#39d69b;--gold:#ffd36a;--muted:#91a9bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#163d5b 0,#091827 42%,#050d17 100%);color:#eef8ff;font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;cursor:pointer}button:active{transform:scale(.98)}
+.app{max-width:1100px;margin:auto;padding:14px 14px 90px}
+header{text-align:center;padding:12px 4px 18px;position:relative}
+.logo{font-weight:1000;font-size:clamp(27px,6vw,48px);letter-spacing:1px;color:#dff7ff;text-shadow:0 0 12px #43bfff,0 0 28px #168bd0}
+.logo span{color:#67cfff}.subtitle{font-size:11px;color:#9bb8cd;letter-spacing:1px;margin-top:4px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.pill{background:#10263b;border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:12px;color:#c9e6f8}
+.pill b{color:var(--gold)}
+.page{display:none}.page.active{display:block}
+.panel{background:linear-gradient(145deg,rgba(20,39,59,.97),rgba(10,25,40,.98));border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 24px #0005;position:relative}
+.panel-title{font-weight:900;color:#dff5ff;text-transform:uppercase;letter-spacing:.7px;font-size:13px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.panel-title:before{content:"";width:4px;height:16px;border-radius:4px;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.homegrid{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+.stack{display:grid;gap:12px}
+.profilehead{display:flex;gap:12px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#1e83bc,#192e68);display:grid;place-items:center;font-size:27px;border:1px solid #5bbfff}
+.username{font-weight:850}.muted{color:var(--muted);font-size:11px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}
+.stat{background:#0c1b2b;border:1px solid #233d54;border-radius:10px;padding:9px;font-size:11px;color:#a9c3d8}
+.stat strong{display:block;color:#f1f9ff;font-size:17px;margin-top:3px}
+.bigcard{background:linear-gradient(120deg,#163c55,#172d4c);border:1px solid #3d7899;border-radius:13px;padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bigcard .emoji{font-size:38px;filter:drop-shadow(0 0 8px #60caff)}
+.btn{background:linear-gradient(180deg,#4f9ef0,#2867c4);padding:10px 13px;border-radius:9px;font-weight:800;font-size:12px;box-shadow:0 3px 12px #1768b455}
+.btn.green{background:linear-gradient(180deg,#39dba5,#159c76)}.btn.gray{background:#263d53}.btn.gold{background:linear-gradient(180deg,#ffd978,#d79b30);color:#2c210c}
+.btn.full{width:100%;margin-top:9px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.item{background:linear-gradient(145deg,#172c42,#0d1d2e);border:1px solid #2b455d;border-radius:12px;padding:10px;text-align:center;min-width:0;transition:.18s}
+.item:hover{border-color:#5ebdf2;transform:translateY(-2px)}
+.item .art{font-size:35px;height:47px;display:grid;place-items:center;filter:drop-shadow(0 0 8px #5abfff55)}
+.item b{display:block;font-size:11px;margin-top:4px}.item small{display:block;color:var(--gold);font-size:10px;margin-top:3px}
+.item .btn{width:100%;margin-top:8px;padding:8px 5px;font-size:11px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;position:fixed;z-index:10;bottom:0;left:0;right:0;padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:#081522ed;backdrop-filter:blur(14px);border-top:1px solid #29445c}
+.tab{background:transparent;color:#8da9be;border-radius:10px;padding:7px 2px;font-size:10px;font-weight:700}
+.tab span{display:block;font-size:19px;margin-bottom:2px}.tab.active{background:#173b57;color:#8ce0ff}
+.casegrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.case{background:linear-gradient(145deg,#1b334c,#101e30);border:1px solid #34536d;border-radius:12px;padding:9px 5px;text-align:center}
+.case .art{font-size:31px}.case b{display:block;font-size:10px;margin:5px 0}.case small{color:#ffd36a;font-size:10px}
+.sectiongap{margin-top:13px}
+.progress{height:8px;background:#071522;border-radius:20px;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;width:35%;background:linear-gradient(90deg,#2994e7,#75e4ff);border-radius:20px}
+.task{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0c1c2c;border:1px solid #263f56;padding:10px;border-radius:11px;margin-top:8px;font-size:12px}
+.task .left{display:flex;align-items:center;gap:9px}.task .ico{font-size:22px}
+.balance{font-size:26px;font-weight:950;color:var(--gold)}
+.wheel{width:160px;height:160px;margin:12px auto;border-radius:50%;background:conic-gradient(#2d7ec7 0 25%,#36c59b 25% 50%,#e3ad48 50% 75%,#a35bc7 75%);border:7px solid #28445e;display:grid;place-items:center;box-shadow:0 0 20px #288ed555}
+.wheel div{width:94px;height:94px;border-radius:50%;background:#0b1c2d;display:grid;place-items:center;font-size:28px;border:2px solid #7acfff}
+.notice{color:#8ea9bd;font-size:10px;line-height:1.5;margin-top:12px}
+.modalback{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:20;padding:20px}.modalback.show{display:grid}
+.modal{width:min(360px,100%);background:#10243a;border:1px solid #4a86aa;border-radius:18px;padding:20px;text-align:center;box-shadow:0 15px 55px #000b}
+.modal .reward{font-size:62px;margin:10px}.modal h2{margin:4px 0 8px}.modal p{color:#aac3d5;font-size:13px}
+@media(max-width:650px){.app{padding:8px 9px 88px}.homegrid{grid-template-columns:1fr}.casegrid{grid-template-columns:repeat(3,minmax(0,1fr))}.panel{padding:11px}.logo{font-size:30px}.subtitle{font-size:9px}.stat strong{font-size:15px}}
+@media(min-width:800px){.casegrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">BRAINROT <span>🤖</span> BATTLE</div><div class="subtitle">СОБИРАЙ БРЕЙНРОТОВ • ИГРАЙ • ПОЛУЧАЙ НАГРАДЫ</div></header>
+<div class="topbar"><div class="pill">👤 <span id="topname">@player</span></div><div class="pill">🪙 <b id="topcoins">250</b></div></div>
+
+<section class="page active" id="home">
+ <div class="homegrid">
+  <div class="stack">
+   <div class="panel"><h3 class="panel-title">Профиль и статистика</h3><div class="profilehead"><div class="avatar">🤖</div><div><div class="username" id="username">@player</div><div class="muted">Участник Brainrot Battle</div></div></div>
+    <div class="statgrid"><div class="stat">🪙 Баланс<strong id="coins">250</strong></div><div class="stat">📦 Кейсов открыто<strong id="opened">0</strong></div><div class="stat">🧠 Брейнротов<strong id="owned">0</strong></div><div class="stat">🏆 Побед<strong id="wins">0</strong></div></div>
+    <button class="btn full" onclick="go('profile')">Открыть профиль</button>
+   </div>
+   <div class="panel"><h3 class="panel-title">Ежедневный бонус</h3><div class="bigcard"><div><b>Забери награду!</b><div class="muted">Новый бонус каждый день</div><button class="btn green" id="dailyBtn" onclick="daily()">Получить +100 🪙</button></div><div class="emoji">🎁</div></div></div>
+  </div>
+  <div class="stack">
+   <div class="panel"><h3 class="panel-title">Бесплатный кейс дня</h3><div class="bigcard"><div><b>Кейс дня</b><div class="muted">Один бесплатный подарок</div><button class="btn green" onclick="openCase('daily')">Открыть кейс</button></div><div class="emoji">🧊</div></div></div>
+   <div class="panel"><h3 class="panel-title">Квесты</h3><div class="task"><div class="left"><span class="ico">📦</span><span>Открой первый кейс</span></div><b id="quest1">0/1</b></div><div class="task"><div class="left"><span class="ico">🪙</span><span>Собери 300 монет</span></div><b id="quest2">0/300</b></div><button class="btn full" onclick="go('quests')">Все задания</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="cases">
+ <div class="panel"><h3 class="panel-title">Бесплатные кейсы</h3><div class="casegrid" id="freeCases"></div></div>
+ <div class="panel sectiongap"><h3 class="panel-title">Тематические кейсы</h3><div class="casegrid" id="paidCases"></div><p class="notice">Кейсы открываются только за игровые монеты. Никаких реальных платежей.</p></div>
+</section>
+
+<section class="page" id="shop">
+ <div class="panel"><h3 class="panel-title">Магазин брейнротов</h3><div class="muted">Выбирай персонажей для своей коллекции.</div><div class="casegrid sectiongap" id="shopItems"></div></div>
+</section>
+
+<section class="page" id="games">
+ <div class="grid">
+  <div class="panel"><h3 class="panel-title">🎲 Кости</h3><div class="muted">Брось кубик и получи небольшую награду за активность.</div><div class="wheel"><div id="dice">🎲</div></div><button class="btn full" onclick="rollDice()">Бросить кубик</button><div class="notice" id="diceText">Без ставок и проигрыша монет.</div></div>
+  <div class="panel"><h3 class="panel-title">⚔️ Быстрая дуэль</h3><div style="text-align:center;font-size:48px;margin:15px">🤖 ⚔️ 👾</div><div class="muted">Сразись с тренировочным соперником.</div><button class="btn full" onclick="duel()">Начать дуэль</button><div class="notice" id="duelText">Победа принесёт 30 монет.</div></div>
+ </div>
+</section>
+
+<section class="page" id="quests">
+ <div class="panel"><h3 class="panel-title">Задания</h3>
+ <div class="task"><div class="left"><span class="ico">📦</span><span>Открой любой кейс</span></div><button class="btn" id="qOpen" onclick="claimQuest('open')">Награда 50 🪙</button></div>
+ <div class="task"><div class="left"><span class="ico">🎲</span><span>Попробуй игру в кости</span></div><button class="btn" id="qDice" onclick="claimQuest('dice')">Награда 30 🪙</button></div>
+ <div class="task"><div class="left"><span class="ico">⚔️</span><span>Заверши дуэль</span></div><button class="btn" id="qDuel" onclick="claimQuest('duel')">Награда 40 🪙</button></div>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <div class="panel"><h3 class="panel-title">Мой профиль</h3><div class="profilehead"><div class="avatar">🤖</div><div><div class="username" id="profileName">@player</div><div class="muted">Коллекционер • Уровень 1</div></div></div><div class="statgrid"><div class="stat">Баланс<strong id="pcoins">250</strong></div><div class="stat">Кейсы<strong id="popened">0</strong></div><div class="stat">Коллекция<strong id="powned">0</strong></div><div class="stat">Победы<strong id="pwins">0</strong></div></div><h3 class="panel-title sectiongap">Инвентарь</h3><div class="casegrid" id="inventory"></div><p class="notice">Демо-версия: прогресс хранится на этом устройстве в браузере.</p></div>
+</section>
+
+<section class="page" id="referrals">
+ <div class="panel"><h3 class="panel-title">Приглашения</h3><div style="font-size:42px;text-align:center">👥</div><p style="text-align:center">Приглашай друзей и играйте вместе!</p><div class="bigcard"><div><div class="muted">Твой игровой код</div><b id="refcode">PENCHIK2026</b></div><button class="btn" onclick="copyCode()">Копировать</button></div><p class="notice">В этой демо-версии нет денежных реферальных выплат.</p></div>
+</section>
+</div>
+
+<nav class="tabs">
+<button class="tab active" data-page="home" onclick="go('home')"><span>🏠</span>Главная</button>
+<button class="tab" data-page="cases" onclick="go('cases')"><span>📦</span>Кейсы</button>
+<button class="tab" data-page="shop" onclick="go('shop')"><span>🧠</span>Магазин</button>
+<button class="tab" data-page="games" onclick="go('games')"><span>🎮</span>Игры</button>
+<button class="tab" data-page="profile" onclick="go('profile')"><span>👤</span>Профиль</button>
+</nav>
+
+<div class="modalback" id="modal"><div class="modal"><div class="muted" id="modalLabel">НАГРАДА</div><div class="reward" id="modalArt">🎁</div><h2 id="modalTitle">Поздравляем!</h2><p id="modalDesc">Ты получил награду.</p><button class="btn full" onclick="closeModal()">Отлично!</button></div></div>
+
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#071321');tg.setBackgroundColor('#071321')}catch(e){}}
+const defaults={coins:250,opened:0,owned:[],wins:0,daily:false,dice:false,duel:false,claimed:[]};
+let state;try{state={...defaults,...JSON.parse(localStorage.getItem('bb_save')||'{}')}}catch(e){state={...defaults}}
+const characters=[
+ {name:'Тунг Тунг Сахур',art:'🪵',price:80,rarity:'Обычный'},
+ {name:'Бомбардиро Крокодило',art:'🐊',price:120,rarity:'Редкий'},
+ {name:'Балерина Капучино',art:'🩰',price:150,rarity:'Редкий'},
+ {name:'Тралалеро Тралала',art:'🦈',price:180,rarity:'Эпический'},
+ {name:'Брр Брр Патапим',art:'🌳',price:220,rarity:'Эпический'},
+ {name:'Капучино Ассасино',art:'☕',price:260,rarity:'Легендарный'},
+ {name:'Лирили Ларила',art:'🐘',price:300,rarity:'Легендарный'},
+ {name:'Шпиониро Голубиро',art:'🕵️',price:350,rarity:'Мифический'}
+];
+const cases=[
+ {name:'Бесплатный',art:'🎁',cost:0,kind:'daily'},
+ {name:'Лесной',art:'🌿',cost:60,kind:'forest'},
+ {name:'Кристальный',art:'💎',cost:100,kind:'crystal'},
+ {name:'Золотой',art:'👑',cost:160,kind:'gold'},
+ {name:'Ледяной',art:'🧊',cost:220,kind:'ice'},
+ {name:'Космический',art:'🚀',cost:300,kind:'space'}
+];
+function save(){localStorage.setItem('bb_save',JSON.stringify(state));render()}
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+function render(){
+ const name=tg?.initDataUnsafe?.user?.username?'@'+tg.initDataUnsafe.user.username:'@player';
+ ['topname','username','profileName'].forEach(id=>document.getElementById(id).textContent=name);
+ const vals={topcoins:state.coins,coins:state.coins,opened:state.opened,owned:state.owned.length,wins:state.wins,pcoins:state.coins,popened:state.opened,powned:state.owned.length,pwins:state.wins,quest1:Math.min(state.opened,1)+'/1',quest2:Math.min(state.coins,300)+'/300'};
+ Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=v);
+ document.getElementById('dailyBtn').disabled=state.daily;document.getElementById('dailyBtn').textContent=state.daily?'Уже получено ✓':'Получить +100 🪙';
+ document.getElementById('freeCases').innerHTML=cases.filter(c=>c.cost===0).map(caseCard).join('');
+ document.getElementById('paidCases').innerHTML=cases.filter(c=>c.cost>0).map(caseCard).join('');
+ document.getElementById('shopItems').innerHTML=characters.map((c,i)=>`<div class="item"><div class="art">${c.art}</div><b>${c.name}</b><small>${c.rarity} • ${c.price} 🪙</small><button class="btn" onclick="buy(${i})" ${state.owned.includes(i)?'disabled':''}>${state.owned.includes(i)?'Есть ✓':'Купить'}</button></div>`).join('');
+ document.getElementById('inventory').innerHTML=state.owned.length?state.owned.map(i=>`<div class="item"><div class="art">${characters[i].art}</div><b>${characters[i].name}</b><small>${characters[i].rarity}</small></div>`).join(''):'<div class="muted">Пока пусто. Открой кейс или загляни в магазин!</div>';
+ ['open','dice','duel'].forEach(k=>{const b=document.getElementById('q'+k[0].toUpperCase()+k.slice(1));if(b){b.disabled=state.claimed.includes(k);b.textContent=state.claimed.includes(k)?'Получено ✓':b.textContent}});
+}
+function caseCard(c){return `<div class="case"><div class="art">${c.art}</div><b>${c.name}</b><small>${c.cost?c.cost+' 🪙':'Бесплатно'}</small><button class="btn ${c.cost===0?'green':''}" onclick="openCase('${c.kind}')">Открыть</button></div>`}
+function modal(art,title,desc,label='НАГРАДА'){document.getElementById('modalArt').textContent=art;document.getElementById('modalTitle').textContent=title;document.getElementById('modalDesc').textContent=desc;document.getElementById('modalLabel').textContent=label;document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openCase(kind){
+ const c=cases.find(x=>x.kind===kind);if(!c)return;
+ if(kind==='daily'&&state.daily){modal('🧊','Кейс уже получен','Возвращайся за следующим ежедневным подарком.');return}
+ if(c.cost>state.coins){modal('🪙','Не хватает монет','Заработай монеты за задания и ежедневные бонусы.');return}
+ if(kind==='daily')state.daily=true;else state.coins-=c.cost;
+ state.opened++;
+ const available=characters.map((x,i)=>i).filter(i=>!state.owned.includes(i));
+ let idx=available.length?available[Math.floor(Math.random()*available.length)]:Math.floor(Math.random()*characters.length);
+ if(!state.owned.includes(idx)){state.owned.push(idx);save();modal(characters[idx].art,'Новый брейнрот!',`В коллекцию добавлен: ${characters[idx].name}.`)}
+ else{state.coins+=35;save();modal('🪙','Повторная награда','Персонаж уже есть. Ты получил 35 монет.')}
+}
+function daily(){if(state.daily)return;state.daily=true;state.coins+=100;save();modal('🎁','Ежедневный бонус!','На твой баланс начислено 100 монет.')}
+function buy(i){const c=characters[i];if(state.owned.includes(i))return;if(state.coins<c.price){modal('🪙','Не хватает монет','Выполняй задания, чтобы накопить монеты.');return}state.coins-=c.price;state.owned.push(i);save();modal(c.art,'Покупка успешна!',`${c.name} теперь в твоей коллекции.`)}
+function rollDice(){if(state.dice){modal('🎲','Попытка использована','Попробуй снова после обновления демо-прогресса.');return}state.dice=true;const n=1+Math.floor(Math.random()*6);const reward=20+n*5;state.coins+=reward;document.getElementById('dice').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][n-1];document.getElementById('diceText').textContent=`Выпало ${n}! Получено ${reward} монет.`;save();modal('🎲',`Выпало ${n}!`,`Ты получил ${reward} игровых монет.`)}
+function duel(){if(state.duel){modal('⚔️','Дуэль завершена','В демо-версии доступна одна тренировочная дуэль.');return}state.duel=true;state.wins++;state.coins+=30;save();document.getElementById('duelText').textContent='Победа! +30 монет.';modal('🏆','Ты победил!','Тренировочный соперник повержен. Награда: 30 монет.')}
+function claimQuest(k){if(state.claimed.includes(k))return;const map={open:{ok:state.opened>0,reward:50},dice:{ok:state.dice,reward:30},duel:{ok:state.duel,reward:40}};if(!map[k].ok){modal('🔒','Задание ещё не выполнено','Сначала выполни условие задания.');return}state.claimed.push(k);state.coins+=map[k].reward;save();modal('⭐','Награда получена!',`+${map[k].reward} игровых монет.`)}
+function copyCode(){const s='PENCHIK2026';if(navigator.clipboard?.writeText)navigator.clipboard.writeText(s).then(()=>modal('📋','Скопировано!','Игровой код скопирован.')).catch(()=>modal('📋',s,'Скопируй код вручную.'));else modal('📋',s,'Скопируй код вручную.')}
+render();
+</script>
+</body>
+</html>
